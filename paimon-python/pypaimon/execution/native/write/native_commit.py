@@ -119,6 +119,14 @@ def _rest_source_uuid(table):
         return None
 
 
+def _matches_rest_source(table, native_table):
+    if native_table.location() != table.table_path:
+        return False
+    # pypaimon-rust 0.5.0 predates Table.uuid().
+    uuid = native_table.uuid() if hasattr(native_table, 'uuid') else native_table.rest_table_uuid()
+    return uuid == _rest_source_uuid(table)
+
+
 def _native_rest_table(table, schema_json):
     from pypaimon_rust.datafusion import PaimonCatalog as NativeCatalog
     from pypaimon.execution.native.table import _native_table, _validate_native_fuse_binding
@@ -127,8 +135,7 @@ def _native_rest_table(table, schema_json):
     catalog_options = _native_write_options(table, _catalog_options(table))
     native_table = NativeCatalog(catalog_options, config_required=False).get_table((
         identifier.get_database_name(), identifier.get_object_name()))
-    if (native_table.location() != table.table_path
-            or native_table.rest_table_uuid() != _rest_source_uuid(table)):
+    if not _matches_rest_source(table, native_table):
         return None
     if identifier != table.identifier:
         native_table = native_table.copy({'branch': table.current_branch()})
@@ -141,9 +148,7 @@ def _native_rest_table(table, schema_json):
         # newly loaded schema, which core correctly treats as an assembled table.
         # The fresh lookup above still refuses a replaced table or FileIO route.
         native_table = _native_table(table, for_write=True)
-        if (native_table.location() != table.table_path
-                or native_table.rest_table_uuid() != _rest_source_uuid(table)
-                or native_table.branch() != table.current_branch()):
+        if not _matches_rest_source(table, native_table) or native_table.branch() != table.current_branch():
             return None
     return native_table.copy_with_resolved_schema(schema_json)
 
