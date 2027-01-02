@@ -59,15 +59,16 @@ PAIMON_RUST_DIR=/path/to/paimon-rust yarn sync:rust
 
 ### Version selection
 
-The master site resolves the Rust `main` branch on every build. Downloads are
-cached by commit under `node_modules/.cache/paimon-rust/`. A local checkout
-specified with `PAIMON_RUST_DIR` takes precedence and needs no network access
-for the import.
+Paimon `master` tracks Rust `main`. A release such as `release-2.2` tracks
+the identically named branch in `apache/paimon-rust`. The version in the
+website's base URL takes precedence over the configured branch or checkout.
+Pull request builds use the target branch. Edit links follow the same mapping.
 
-When cutting a release, set `releaseRevision` in `scripts/sync-rust-docs.js`
-to the corresponding full Rust commit SHA. Release builds use that snapshot
-for both sections, even if Rust `main` changes. Run `yarn build` without
-`PAIMON_RUST_DIR` to verify the pin.
+Create the matching Rust release branch before publishing that version.
+The build stops if the branch is missing. Both sections use the same commit
+from the selected branch on each build. Downloads are cached by commit under
+`node_modules/.cache/paimon-rust/`. Set `PAIMON_RUST_DIR` for a local
+preview without fetching from GitHub.
 
 ## Project Structure
 

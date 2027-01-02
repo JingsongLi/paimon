@@ -20,8 +20,6 @@ const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-// Update this pin when cutting a release. The website sets baseUrl for each version.
-const releaseRevision = 'f87339d47df89d1a0c17408b6f081142851c7667';
 const repository = 'https://github.com/apache/paimon-rust.git';
 const root = path.resolve(__dirname, '..');
 
@@ -51,13 +49,14 @@ function rustSource() {
   if (process.env.PAIMON_RUST_DIR) {
     return path.resolve(process.env.PAIMON_RUST_DIR, 'docs');
   }
-  const {baseUrl, customFields} = require('../docusaurus.config');
-  if (baseUrl !== '/docs/master/' || customFields.branch !== 'master') {
-    return fetchDocs(releaseRevision);
-  }
-  // Resolve main on every build, but reuse the cache if the revision is unchanged.
-  const [revision] = execFileSync('git', ['ls-remote', '--exit-code', repository, 'refs/heads/main'],
+  const {rustBranch} = require('../docusaurus.config').customFields;
+  // Resolve the matching branch once so both sections come from the same commit.
+  const [revision] = execFileSync('git', ['ls-remote', '--heads', repository, `refs/heads/${rustBranch}`],
     {encoding: 'utf8'}).split(/\s+/);
+  if (!revision) {
+    throw new Error(`Missing apache/paimon-rust branch ${rustBranch}. Set PAIMON_RUST_DIR to preview a local checkout.`);
+  }
+  console.log(`Importing apache/paimon-rust documentation from ${rustBranch} at ${revision}`);
   return fetchDocs(revision);
 }
 

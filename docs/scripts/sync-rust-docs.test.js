@@ -21,16 +21,33 @@ const test = require('node:test');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const {docsBranches} = require('./docs-branches');
 const {syncRustDocs} = require('./sync-rust-docs');
 
+test('master and development previews track Rust main', () => {
+  const site = {baseUrl: '/docs/master/', customFields: {branch: 'master'}};
+  for (const ref of ['master', 'docs/feature', '']) {
+    assert.deepEqual(docsBranches(site, ref), {paimon: 'master', rust: 'main'});
+  }
+});
+
+test('versioned sites, release checkouts and release PRs use the matching Rust branch', () => {
+  const defaults = {baseUrl: '/docs/master/', customFields: {branch: 'master'}};
+  const expected = {paimon: 'release-2.2', rust: 'release-2.2'};
+  assert.deepEqual(docsBranches(defaults, 'release-2.2'), expected);
+  assert.deepEqual(docsBranches({...defaults, baseUrl: '/docs/2.2/'}, 'master'), expected);
+  assert.deepEqual(docsBranches({...defaults, customFields: {branch: 'release-2.2'}}, ''), expected);
+});
+
 test('edit links point to the repository that owns the page', () => {
-  const {editUrl} = require('../docusaurus.config').presets[0][1].docs;
+  const {presets, customFields} = require('../docusaurus.config');
+  const {editUrl} = presets[0][1].docs;
   for (const section of ['rust', 'pypaimon']) {
     assert.equal(editUrl({docPath: `${section}/nested/guide.mdx`}),
-      `https://github.com/apache/paimon-rust/edit/main/docs/${section}/pages/nested/guide.mdx`);
+      `https://github.com/apache/paimon-rust/edit/${customFields.rustBranch}/docs/${section}/pages/nested/guide.mdx`);
   }
   assert.equal(editUrl({docPath: 'program-api/rust-api.md'}),
-    'https://github.com/apache/paimon/edit/master/docs/docs/program-api/rust-api.md');
+    `https://github.com/apache/paimon/edit/${customFields.branch}/docs/docs/program-api/rust-api.md`);
 });
 
 test('imports both Docusaurus sections without rewriting Markdown or MDX', t => {
