@@ -49,6 +49,9 @@ jobs:
         run: |
           # The container user differs from the owner of the runner's checkout.
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          # Use the image's toolchain instead of installing stable from rust-toolchain.toml.
+          export RUSTUP_TOOLCHAIN="${RUST_VERSION:?}"
+          rustc --version
           apt-get update
           apt-get install -y --no-install-recommends python3-venv python3-dev cmake clang pkg-config libssl-dev libclang-dev
           python3 -m venv /tmp/packaging
