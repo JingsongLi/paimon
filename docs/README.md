@@ -70,6 +70,11 @@ from the selected branch on each build. Downloads are cached by commit under
 `node_modules/.cache/paimon-rust/`. Set `PAIMON_RUST_DIR` for a local
 preview without fetching from GitHub.
 
+While the two 2.2 branches are being cut, only the documentation CI job sets
+`PAIMON_RUST_PREVIEW_SHA`. It previews a fixed commit and emits a warning if
+`release-2.2` is absent. The matching branch takes precedence as soon as it
+exists. Keep this variable unset for website builds.
+
 ## Project Structure
 
 ```

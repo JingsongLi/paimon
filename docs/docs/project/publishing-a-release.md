@@ -38,10 +38,10 @@ Set the same variables used when preparing that candidate. These values are
 examples; replace them with the approved release values:
 
 ```shell
-PAIMON_VERSION="2.0.0"
-DOC_VERSION="2.0"
-RC_NUMBER="1"
-RELEASE_BRANCH="release-2.0"
+PAIMON_VERSION="2.2.0"
+DOC_VERSION="2.2"
+RC_NUMBER="2"
+RELEASE_BRANCH="release-2.2"
 RC_REF="release-${PAIMON_VERSION}-rc${RC_NUMBER}"
 RELEASE_TAG="release-${PAIMON_VERSION}"
 ```

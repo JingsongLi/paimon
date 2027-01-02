@@ -25,7 +25,7 @@ under the License.
 # Release Overview
 
 This guide covers the Apache Paimon Java release. Starting with 2.2,
-PyPaimon ships with the matching [Paimon Rust release](https://github.com/apache/paimon-rust/blob/main/docs/src/release/creating-a-release.md).
+PyPaimon ships with the matching [Paimon Rust release](../rust/release/creating-a-release.md).
 The Rust release vote covers the Python SDK and its native extension.
 
 | Your task | Guide | Result |

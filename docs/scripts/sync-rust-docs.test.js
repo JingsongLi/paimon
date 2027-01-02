@@ -22,7 +22,18 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {docsBranches} = require('./docs-branches');
-const {syncRustDocs} = require('./sync-rust-docs');
+const {docsRevision, syncRustDocs} = require('./sync-rust-docs');
+
+test('only the 2.2 CI preview may use a pinned commit before the Rust branch exists', () => {
+  const preview = 'a'.repeat(40);
+  const release = 'b'.repeat(40);
+  assert.equal(docsRevision('release-2.2', release, preview), release);
+  assert.equal(docsRevision('release-2.2', '', preview), preview);
+  assert.throws(() => docsRevision('release-2.2', ''), /Missing/);
+  assert.throws(() => docsRevision('release-2.2', '', 'main'), /Missing/);
+  assert.throws(() => docsRevision('release-2.3', '', preview), /Missing/);
+  assert.throws(() => docsRevision('main', '', preview), /Missing/);
+});
 
 test('master and development previews track Rust main', () => {
   const site = {baseUrl: '/docs/master/', customFields: {branch: 'master'}};

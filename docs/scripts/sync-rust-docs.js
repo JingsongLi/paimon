@@ -45,6 +45,15 @@ function fetchDocs(revision) {
   return source;
 }
 
+function docsRevision(branch, revision, preview) {
+  if (revision) return revision;
+  if (branch === 'release-2.2' && /^[0-9a-f]{40}$/.test(preview)) {
+    console.warn(`::warning::Missing apache/paimon-rust branch ${branch}. Previewing docs at ${preview} for CI only.`);
+    return preview;
+  }
+  throw new Error(`Missing apache/paimon-rust branch ${branch}. Set PAIMON_RUST_DIR to preview a local checkout.`);
+}
+
 function rustSource() {
   if (process.env.PAIMON_RUST_DIR) {
     return path.resolve(process.env.PAIMON_RUST_DIR, 'docs');
@@ -53,11 +62,9 @@ function rustSource() {
   // Resolve the matching branch once so both sections come from the same commit.
   const [revision] = execFileSync('git', ['ls-remote', '--heads', repository, `refs/heads/${rustBranch}`],
     {encoding: 'utf8'}).split(/\s+/);
-  if (!revision) {
-    throw new Error(`Missing apache/paimon-rust branch ${rustBranch}. Set PAIMON_RUST_DIR to preview a local checkout.`);
-  }
-  console.log(`Importing apache/paimon-rust documentation from ${rustBranch} at ${revision}`);
-  return fetchDocs(revision);
+  const sha = docsRevision(rustBranch, revision, process.env.PAIMON_RUST_PREVIEW_SHA);
+  console.log(`Importing apache/paimon-rust documentation at ${sha}`);
+  return fetchDocs(sha);
 }
 
 function copyDirectory(source, destination) {
@@ -96,4 +103,4 @@ function syncRustDocs(source, site) {
 
 if (require.main === module) syncRustDocs(rustSource(), root);
 
-module.exports = {syncRustDocs};
+module.exports = {docsRevision, syncRustDocs};

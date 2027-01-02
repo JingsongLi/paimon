@@ -45,4 +45,6 @@ jobs:
         working-directory: docs
         env:
           NODE_OPTIONS: --max-old-space-size=4096
+          # Preview only until the matching Rust branch is cut. Website builds stay strict.
+          PAIMON_RUST_PREVIEW_SHA: e34c33f7292d6496f79e9ee32957169397df34b1
         run: yarn build

@@ -40,7 +40,7 @@ after the vote.
 ## Before you start
 
 Read the [release overview](./releases.md) for the artifact model and roles.
-Run the following steps in order; examples use `2.0.0` only to illustrate the
+Run the following steps in order; examples use `2.2.0` only to illustrate the
 variable names. Select the version and release branch agreed by the community.
 
 | Step | Ready to continue when |
@@ -111,13 +111,16 @@ the RM decides whether any unresolved failures block the release.
 
 ### Set the release variables
 
-For example, the 2.0.0 release uses the following settings.
+The original `release-2.2.0-rc1` tag already exists. Check the remote tags
+and the ASF staging area before assigning a new candidate number. The
+example uses RC2. Keep the Java and Rust votes separate. The Rust release
+owns PyPaimon, including TestPyPI publication.
 
 ```shell
-PAIMON_VERSION="2.0.0"
-DOC_VERSION="2.0"
-RC_NUMBER="1"
-RELEASE_BRANCH="release-2.0"
+PAIMON_VERSION="2.2.0"
+DOC_VERSION="2.2"
+RC_NUMBER="2"
+RELEASE_BRANCH="release-2.2"
 
 RC_REF="release-${PAIMON_VERSION}-rc${RC_NUMBER}"
 RELEASE_TAG="release-${PAIMON_VERSION}"
