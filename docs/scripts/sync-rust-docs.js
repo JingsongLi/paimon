@@ -21,7 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 // Update this pin when cutting a release. The website sets baseUrl for each version.
-const releaseRevision = 'af015b86b20a579c716bdfb0e6dd6d0c141cefa0';
+const releaseRevision = 'f87339d47df89d1a0c17408b6f081142851c7667';
 const repository = 'https://github.com/apache/paimon-rust.git';
 const root = path.resolve(__dirname, '..');
 
@@ -58,12 +58,7 @@ function rustSource() {
   // Resolve main on every build, but reuse the cache if the revision is unchanged.
   const [revision] = execFileSync('git', ['ls-remote', '--exit-code', repository, 'refs/heads/main'],
     {encoding: 'utf8'}).split(/\s+/);
-  const docs = fetchDocs(revision);
-  if (!fs.existsSync(path.join(docs, 'rust/sidebar.json'))) {
-    console.warn('Rust main does not yet contain both Docusaurus sections. Using the pinned snapshot.');
-    return fetchDocs(releaseRevision);
-  }
-  return docs;
+  return fetchDocs(revision);
 }
 
 function copyDirectory(source, destination) {
