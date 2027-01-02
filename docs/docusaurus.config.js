@@ -1,5 +1,7 @@
 // @ts-check
 
+const {docsBranches} = require('./scripts/docs-branches');
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Apache Paimon',
@@ -60,7 +62,13 @@ const config = {
         docs: {
           routeBasePath: '/',
           sidebarPath: './sidebars.js',
-          editUrl: 'https://github.com/apache/paimon/edit/master/docs/',
+          editUrl: ({docPath}) => {
+            const imported = /^(rust|pypaimon)\/(.+)$/.exec(docPath);
+            if (imported) {
+              return `https://github.com/apache/paimon-rust/edit/${branches.rust}/docs/${imported[1]}/pages/${imported[2]}`;
+            }
+            return `https://github.com/apache/paimon/edit/${branches.paimon}/docs/docs/${docPath}`;
+          },
           beforeDefaultRemarkPlugins: [
             require('./src/plugins/remark-variable-interpolation'),
           ],
@@ -181,5 +189,8 @@ const config = {
       },
     }),
 };
+
+const branches = docsBranches(config);
+Object.assign(config.customFields, {branch: branches.paimon, rustBranch: branches.rust});
 
 module.exports = config;
